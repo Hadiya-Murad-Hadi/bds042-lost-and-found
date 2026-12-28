@@ -10,7 +10,7 @@ pipeline {
   }
 
   environment {
-    IMAGE      = 'DOCKERHUB_USER/lost-and-found'
+    IMAGE      = 'hadiyamuradhadi/lost-and-found'
     KUBECONFIG = '/var/lib/jenkins/.kube/config'
   }
 

@@ -29,7 +29,7 @@ spec:
               app: web
       containers:
         - name: web
-          image: DOCKERHUB_USER/lost-and-found:latest
+          image: hadiyamuradhadi/lost-and-found:latest
           ports:
             - containerPort: 8000
           env:
