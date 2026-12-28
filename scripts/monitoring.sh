@@ -32,7 +32,9 @@ docker run --rm --entrypoint amtool -v "$CONF/alertmanager.yml":/etc/alertmanage
 docker network inspect monitoring >/dev/null 2>&1 || docker network create monitoring
 docker rm -f prometheus alertmanager blackbox grafana >/dev/null 2>&1 || true
 
-docker run -d --name blackbox --network monitoring --restart unless-stopped \
+# Host network: from Docker's bridge network, connections to this machine's own
+# NodePort sometimes lose their first packet, which adds 1 second to the probe
+docker run -d --name blackbox --network host --restart unless-stopped \
   prom/blackbox-exporter:v0.30.0
 
 docker run -d --name alertmanager --network monitoring --restart unless-stopped \
