@@ -1,0 +1,8 @@
+.git
+k8s
+monitoring
+scripts
+tests
+Jenkinsfile
+*.md
+__pycache__
