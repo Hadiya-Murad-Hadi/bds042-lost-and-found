@@ -72,12 +72,14 @@ bash scripts/node-exporter.sh
 ```
 Master, from the repository root:
 ```bash
-bash scripts/monitoring.sh         # asks for the Gmail App Password
+bash scripts/monitoring.sh
+bash scripts/email.sh <your-gmail> <your-gmail>    # asks for the Gmail App Password
+sudo cat /etc/grafana-secret/admin_password        # first Grafana password
 ```
 - Prometheus, `:9090/targets`: all four targets up. **[S7]**
 - Also query `probe_success`: both values must be 1. A target can be "up" while its probe fails.
 - Prometheus, `:9090/alerts`: four rules in webapp-alerts. **[S8]**
-- Grafana, `:3000`: log in as admin/admin and set a strong password at once.
+- Grafana, `:3000`: log in as admin with the password shown by the last command.
   The dashboard and data source are already there. **[S9]**
 - Grafana: Administration > Users > New user, role **Viewer**, for the evaluation form.
 
@@ -114,7 +116,7 @@ Set it back to 0, push, and check that the resolved email arrives.
 
 ## 10. Before you submit
 - [ ] `RESPONSE_DELAY` is 0 on GitHub and the home page is fast
-- [ ] Receiver in `monitoring/alertmanager.yml` is `qasimalik@gmail.com`, and `scripts/monitoring.sh` was run again
+- [ ] `bash scripts/email.sh <your-gmail> qasimalik@gmail.com` was run on the master
 - [ ] The instructor is a collaborator on the repository with write access
 - [ ] The app, Prometheus and Grafana URLs open from a phone on mobile data
 - [ ] The Viewer login works in a private window

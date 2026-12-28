@@ -5,12 +5,21 @@ set -euo pipefail
 CONF="$PWD/monitoring"
 SECRET=/etc/alertmanager-secret/gmail_app_password
 
+GRAFANA_SECRET=/etc/grafana-secret/admin_password
+
+# scripts/email.sh stores the real App Password later
 if ! sudo test -s "$SECRET"; then
-  read -rsp "Gmail App Password: " PASS; echo
   sudo mkdir -p "$(dirname "$SECRET")"
-  printf '%s' "${PASS// /}" | sudo tee "$SECRET" >/dev/null
+  echo -n not-set | sudo tee "$SECRET" >/dev/null
   sudo chown 65534:65534 "$SECRET"   # the user Alertmanager runs as
   sudo chmod 400 "$SECRET"
+fi
+# Random first password for the Grafana admin
+if ! sudo test -s "$GRAFANA_SECRET"; then
+  sudo mkdir -p "$(dirname "$GRAFANA_SECRET")"
+  openssl rand -hex 12 | tr -d '\n' | sudo tee "$GRAFANA_SECRET" >/dev/null
+  sudo chown 472:0 "$GRAFANA_SECRET"   # the user Grafana runs as
+  sudo chmod 400 "$GRAFANA_SECRET"
 fi
 
 # Check the files before touching the running containers
@@ -41,6 +50,8 @@ docker run -d --name prometheus --network monitoring --restart unless-stopped \
 
 docker run -d --name grafana --network monitoring --restart unless-stopped \
   -p 3000:3000 \
+  -e GF_SECURITY_ADMIN_PASSWORD__FILE=/run/secrets/admin_password \
+  -v "$GRAFANA_SECRET":/run/secrets/admin_password:ro \
   -v grafana-data:/var/lib/grafana \
   -v "$CONF/grafana/provisioning":/etc/grafana/provisioning:ro \
   -v "$CONF/grafana/dashboards":/var/lib/grafana-dashboards:ro \
